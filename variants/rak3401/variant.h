@@ -83,8 +83,10 @@ extern "C"
 #define PWRMGT_VOLTAGE_BOOTLOCK 3300   // Won't boot below this voltage (mV)
 // LPCOMP wake configuration (voltage recovery from SYSTEMOFF)
 // AIN3 = P0.05 = PIN_A0 / PIN_VBAT_READ
+#ifndef RAK3401_SLEEP_LOW_MV
 #define PWRMGT_LPCOMP_AIN 3
 #define PWRMGT_LPCOMP_REFSEL 4  // 5/8 VDD (~3.13-3.44V)
+#endif
 
 // Other pins
 #define WB_I2C1_SDA (13) // SENSOR_SLOT IO_SLOT
@@ -160,7 +162,7 @@ static const uint8_t AREF = PIN_AREF;
 //   Setting IO3 HIGH enables the FEM (LNA for RX, PA path for TX).
 //   CTX is connected to SX1262 DIO2 — the radio handles TX/RX switching
 //   in hardware via SetDIO2AsRfSwitchCtrl (microsecond-accurate, no GPIO needed).
-//   The 5V boost for the PA is enabled by WB_IO2 (P0.34 = PIN_3V3_EN).
+//   The 5V boost for the PA is enabled by WB_IO2 (P1.02 = PIN_3V3_EN).
 #define SX126X_POWER_EN (21)        // P0.21 = IO3 -> SKY66122 CSD+CPS (FEM enable)
 
 // CTX is driven by SX1262 DIO2, not a GPIO

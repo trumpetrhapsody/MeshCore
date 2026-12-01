@@ -4,18 +4,46 @@
 #include "RAK3401Board.h"
 
 #ifdef NRF52_POWER_MANAGEMENT
-// Static configuration for power management
-// Values set in variant.h defines
-const PowerMgtConfig power_config = {
-  .lpcomp_ain_channel = PWRMGT_LPCOMP_AIN,
-  .lpcomp_refsel = PWRMGT_LPCOMP_REFSEL,
-  .voltage_bootlock = PWRMGT_VOLTAGE_BOOTLOCK
+#ifdef RAK3401_SLEEP_LOW_MV
+static_assert(RAK3401_SLEEP_LOW_MV == 0 ||
+              (RAK3401_SLEEP_LOW_MV > 1000 &&
+               RAK3401_SLEEP_RECOVERY_MV > RAK3401_SLEEP_LOW_MV &&
+               RAK3401_SLEEP_RECOVERY_MV <= 4200),
+              "Invalid RAK3401 low-voltage sleep and recovery settings");
+static constexpr PowerMgtConfig power_config = {0, 0, RAK3401_SLEEP_LOW_MV};
+#else
+static constexpr PowerMgtConfig power_config = {
+  PWRMGT_LPCOMP_AIN, PWRMGT_LPCOMP_REFSEL, PWRMGT_VOLTAGE_BOOTLOCK
 };
+#endif
 
 void RAK3401Board::initiateShutdown(uint8_t reason) {
   // Disable SKY66122 FEM (CSD+CPS LOW = shutdown, <1 uA)
   digitalWrite(SX126X_POWER_EN, LOW);
 
+#ifdef RAK3401_SLEEP_LOW_MV
+  // The SX1262 and optional peripherals are still available on the runtime
+  // path. The boot path has never enabled the switched rail or started them.
+  if (reason == SHUTDOWN_REASON_LOW_VOLTAGE) {
+    shutdownPeripherals();
+  }
+  digitalWrite(PIN_3V3_EN, LOW);
+  recordShutdownReason(reason);
+
+  // Arduino delay blocks this FreeRTOS task and lets the idle task sleep the
+  // CPU in System ON. Sample the ADC instead of waiting for a comparator edge:
+  // battery rebound may already have crossed a fixed LPCOMP threshold.
+  uint8_t recovery_samples = 0;
+  while (recovery_samples < 2 && !isExternalPowered()) {
+    delay(30000);
+    if (getBattMilliVolts() >= RAK3401_SLEEP_RECOVERY_MV) {
+      ++recovery_samples;
+    } else {
+      recovery_samples = 0;
+    }
+  }
+  reboot();
+#else
   // Disable 3V3 switched peripherals and 5V boost
   digitalWrite(PIN_3V3_EN, LOW);
 
@@ -25,6 +53,7 @@ void RAK3401Board::initiateShutdown(uint8_t reason) {
   }
 
   enterSystemOff(reason);
+#endif
 }
 #endif
 
@@ -45,7 +74,13 @@ void RAK3401Board::begin() {
 
   Wire.begin();
 
-  // PIN_3V3_EN (WB_IO2, P0.34) controls the 3V3_S switched peripheral rail
+  pinMode(SX126X_POWER_EN, OUTPUT);
+  digitalWrite(SX126X_POWER_EN, LOW);
+#ifdef RAK3401_SLEEP_LOW_MV
+  checkBootVoltage(&power_config);
+#endif
+
+  // PIN_3V3_EN (WB_IO2, P1.02) controls the 3V3_S switched peripheral rail
   // AND the 5V boost regulator (U5) on the RAK13302 that powers the SKY66122 PA.
   // Must stay HIGH during radio operation — do not toggle for power saving.
   pinMode(PIN_3V3_EN, OUTPUT);
@@ -55,12 +90,29 @@ void RAK3401Board::begin() {
   // CSD and CPS are tied together on the RAK13302 PCB, routed to IO3 (P0.21).
   // HIGH = FEM active (LNA for RX, PA path available for TX).
   // TX/RX switching (CTX) is handled by SX1262 DIO2 via SetDIO2AsRfSwitchCtrl.
-  pinMode(SX126X_POWER_EN, OUTPUT);
-#ifdef NRF52_POWER_MANAGEMENT
-  // Boot voltage protection check (may not return if voltage too low)
-  // We need to call this after we configure SX126X_POWER_EN as output but before we pull high
+#if defined(NRF52_POWER_MANAGEMENT) && !defined(RAK3401_SLEEP_LOW_MV)
   checkBootVoltage(&power_config);
 #endif
   digitalWrite(SX126X_POWER_EN, HIGH);
   delay(1);  // SKY66122 turn-on settling time (tON = 3us typ)
 }
+
+#if defined(RAK3401_SLEEP_LOW_MV) && RAK3401_SLEEP_LOW_MV > 0
+void RAK3401Board::loop() {
+  static uint32_t last_sample_ms = 0;
+  static uint8_t low_samples = 0;
+  const uint32_t now = millis();
+  if (now - last_sample_ms < 500) return;
+  last_sample_ms = now;
+
+  const uint16_t voltage = getBattMilliVolts();
+  if (isExternalPowered() || voltage <= 1000 || voltage > RAK3401_SLEEP_LOW_MV) {
+    low_samples = 0;
+    return;
+  }
+
+  if (++low_samples == 2) {
+    initiateShutdown(SHUTDOWN_REASON_LOW_VOLTAGE);
+  }
+}
+#endif

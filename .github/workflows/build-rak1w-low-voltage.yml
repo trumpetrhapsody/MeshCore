@@ -1,0 +1,28 @@
+name: Build RAK 1W low-voltage repeater
+
+on:
+  push:
+    branches: [rak1w-low-voltage-recovery]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-build-environment
+      - name: Build RAK3401 repeater
+        run: |
+          pio run -e RAK_3401_repeater
+          pio run -e RAK_3401_repeater -t create_uf2
+          unzip -t .pio/build/RAK_3401_repeater/firmware.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rak3401-low-voltage-recovery
+          path: |
+            .pio/build/RAK_3401_repeater/firmware.uf2
+            .pio/build/RAK_3401_repeater/firmware.zip
+          if-no-files-found: error

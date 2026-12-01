@@ -223,3 +223,34 @@ DEBUG: PWRMGT: LPCOMP wake configured (AIN7, ref=3/8 VDD)
 - [nRF52840 Product Specification - POWER](https://infocenter.nordicsemi.com/topic/ps_nrf52840/power.html)
 - [nRF52840 Product Specification - LPCOMP](https://infocenter.nordicsemi.com/topic/ps_nrf52840/lpcomp.html)
 - [SoftDevice S140 API - Power Management](https://infocenter.nordicsemi.com/topic/sdk_nrf5_v17.1.0/group__nrf__sdm__api.html)
+
+## RAK3401 / RAK13302 1W repeater low-voltage recovery
+
+This branch enables protection for the `RAK_3401_repeater` target. In
+`variants/rak3401/platformio.ini`, set `RAK3401_SLEEP_LOW_MV` (default 3500)
+and `RAK3401_SLEEP_RECOVERY_MV` (default 3700), then rebuild. Set
+`RAK3401_SLEEP_LOW_MV=0` to disable protection. These are firmware ADC
+readings in millivolts. Compare them with a meter at the battery input before
+selecting thresholds for a particular installation.
+
+The repeater enters sleep after two valid samples at or below the runtime
+cutoff, taken 500 ms apart. During boot, it checks voltage before enabling
+the booster. On a runtime shutdown, IO3 (P0.21) disables the SKY66122
+front end, the SX1262 enters sleep, and IO2 (P1.02) disables the switched
+peripheral rail and booster. Battery sense remains on AIN3 (P0.05).
+
+The MCU idles in System ON and reads the ADC every 30 seconds. Two consecutive
+readings at or above the recovery setting trigger a reset and standard boot.
+Detected USB power bypasses the battery check and can recover a sleeping
+unit on the next check. System ON retains a timer and will draw more current
+than System OFF. Measure whole-board sleep current before relying on it
+through an extended solar outage.
+
+To verify on the bench, use a current-limited supply at the battery input
+with USB and solar disconnected. Confirm normal RX and TX at a healthy
+voltage, then lower the supply slowly through the cutoff. Confirm RF stops
+and input current drops. Bring the voltage just below recovery and wait over
+a minute to check that it stays asleep. Raise it above recovery, wait up to
+a minute, and confirm the repeater returns without a button press. Query
+`get pwrmgt.bootreason` and `get pwrmgt.bootmv` after it comes back. Repeat
+with a cold boot below the cutoff and check USB recovery separately.

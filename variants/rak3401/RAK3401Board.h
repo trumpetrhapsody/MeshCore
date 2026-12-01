@@ -19,6 +19,9 @@ protected:
 public:
   RAK3401Board() : NRF52Board("RAK3401_OTA") {}
   void begin();
+#if defined(RAK3401_SLEEP_LOW_MV) && RAK3401_SLEEP_LOW_MV > 0
+  void loop() override;
+#endif
 
   #define BATTERY_SAMPLES 8
 

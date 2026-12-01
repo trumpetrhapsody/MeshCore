@@ -48,5 +48,9 @@ void initVariant()
 
   // 3V3 Power Rail
   pinMode(PIN_3V3_EN, OUTPUT);
+#ifdef RAK3401_SLEEP_LOW_MV
+  digitalWrite(PIN_3V3_EN, LOW);  // Keep the booster off until the boot voltage check.
+#else
   digitalWrite(PIN_3V3_EN, HIGH);
+#endif
 }
