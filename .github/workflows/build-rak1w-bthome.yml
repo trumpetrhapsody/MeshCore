@@ -1,6 +1,8 @@
 name: Build RAK 1W BTHome repeater
 
 on:
+  pull_request:
+    branches: [rak1w-bthome]
   workflow_dispatch:
   push:
     branches: [rak1w-bthome]
@@ -39,9 +41,15 @@ jobs:
         run: |
           test -s .pio/build/RAK_3401_repeater_bthome/firmware.zip
           unzip -t .pio/build/RAK_3401_repeater_bthome/firmware.zip
+      - name: Identify firmware build
+        id: firmware
+        run: |
+          version=$(grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+-[a-z]+\.[0-9]+' variants/rak3401/platformio.ini)
+          test -n "$version"
+          echo "suffix=$version-$(git rev-parse --short=12 HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: rak3401-meshcore-repeater-bthome
+          name: rak3401-meshcore-repeater-bthome-${{ steps.firmware.outputs.suffix }}
           path: |
             .pio/build/RAK_3401_repeater_bthome/firmware.bin
             .pio/build/RAK_3401_repeater_bthome/firmware.hex
