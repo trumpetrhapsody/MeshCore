@@ -1238,6 +1238,20 @@ void MyMesh::handleCommand(uint32_t sender_timestamp, char *command, char *reply
     command += 3;
   }
 
+#if defined(RAK3401_TX_DERATE_MV) && RAK3401_TX_DERATE_MV > 0
+  if (strcmp(command, "get pwrmgt.tx") == 0) {
+    sprintf(reply, "> %s; configured=%d; next=%d; applied=%d; err=%d",
+            radio_driver.deratingEnabled() ? "on" : "off",
+            radio_driver.requestedPower(), radio_driver.effectivePower(),
+            radio_driver.appliedPower(), radio_driver.lastPowerError());
+    return;
+  }
+  if (strcmp(command, "set pwrmgt.tx on") == 0 || strcmp(command, "set pwrmgt.tx off") == 0) {
+    radio_driver.setDerating(strcmp(command, "set pwrmgt.tx on") == 0);
+    strcpy(reply, "OK (until reboot)");
+    return;
+  }
+#endif
   // handle ACL related commands
   if (memcmp(command, "setperm ", 8) == 0) {   // format:  setperm {pubkey-hex} {permissions-int8}
     char* hex = &command[8];

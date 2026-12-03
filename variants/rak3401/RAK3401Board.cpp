@@ -36,7 +36,8 @@ void RAK3401Board::initiateShutdown(uint8_t reason) {
   uint8_t recovery_samples = 0;
   while (recovery_samples < 2 && !isExternalPowered()) {
     delay(30000);
-    if (getBattMilliVolts() >= RAK3401_SLEEP_RECOVERY_MV) {
+    const uint16_t mv = getBattMilliVolts();
+    if (mv >= RAK3401_SLEEP_RECOVERY_MV && mv <= 4300) {
       ++recovery_samples;
     } else {
       recovery_samples = 0;

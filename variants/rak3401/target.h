@@ -5,6 +5,11 @@
 #include <helpers/radiolib/RadioLibWrappers.h>
 #include <RAK3401Board.h>
 #include <helpers/radiolib/CustomSX1262Wrapper.h>
+#if defined(RAK3401_TX_DERATE_MV) && RAK3401_TX_DERATE_MV > 0
+  #include "Rak3401TxPowerWrapper.h"
+  #undef WRAPPER_CLASS
+  #define WRAPPER_CLASS Rak3401TxPowerWrapper
+#endif
 #include <helpers/AutoDiscoverRTCClock.h>
 #include <helpers/sensors/EnvironmentSensorManager.h>
 

@@ -227,7 +227,7 @@ DEBUG: PWRMGT: LPCOMP wake configured (AIN7, ref=3/8 VDD)
 ## RAK3401 / RAK13302 1W repeater low-voltage recovery
 
 This branch enables protection for the `RAK_3401_repeater` target. In
-`variants/rak3401/platformio.ini`, set `RAK3401_SLEEP_LOW_MV` (default 3500)
+`variants/rak3401/platformio.ini`, set `RAK3401_SLEEP_LOW_MV` (default 3400)
 and `RAK3401_SLEEP_RECOVERY_MV` (default 3700), then rebuild. Set
 `RAK3401_SLEEP_LOW_MV=0` to disable protection. These are firmware ADC
 readings in millivolts. Compare them with a meter at the battery input before
@@ -254,3 +254,7 @@ a minute to check that it stays asleep. Raise it above recovery, wait up to
 a minute, and confirm the repeater returns without a button press. Query
 `get pwrmgt.bootreason` and `get pwrmgt.bootmv` after it comes back. Repeat
 with a cold boot below the cutoff and check USB recovery separately.
+
+### TX power derating on RAK3401
+
+See the branch README for build flags and CLI. The effective TX power never exceeds the saved request. The cap is applied before the next TX, not mid-packet; normal RX and TX completion are handled by the existing radio wrapper. No filesystem writes are added for automatic power transitions. The 3400 mV cutoff is experimental and requires battery-only hardware qualification. Verify normal and economy link margin before deploying; voltage recovery to 3700 mV restores economy operation first, not full power.

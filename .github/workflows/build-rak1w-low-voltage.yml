@@ -14,6 +14,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup-build-environment
+      - name: Run host derating regression tests
+        run: |
+          # Compile with the actual repeater defaults, not copied test values.
+          flags=$(grep -E '^  -D (RAK3401_(TX_|SLEEP_LOW_MV)|LORA_TX_POWER)' variants/rak3401/platformio.ini | xargs)
+          g++ -std=c++11 -Wall -Wextra -Werror -pedantic $flags -I tests/mocks -I variants/rak3401 tests/test_rak3401_tx.cpp -o /tmp/test_rak3401_tx
+          /tmp/test_rak3401_tx
+      - name: Run upstream native tests
+        run: |
+          pio test --environment native --verbose
+          pio test --environment native_kiss_modem --verbose
       - name: Build RAK3401 repeater
         run: |
           pio run -e RAK_3401_repeater
