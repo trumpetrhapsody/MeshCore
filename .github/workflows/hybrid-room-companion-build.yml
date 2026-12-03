@@ -4,11 +4,7 @@ on:
     branches:
       - hybrid-room-companion
   pull_request:
-    paths:
-      - 'examples/companion_radio/**'
-      - 'variants/xiao_s3_wio/hybrid.ini'
-      - 'platformio.ini'
-      - '.github/workflows/hybrid-room-companion-build.yml'
+    branches: [hybrid-room-companion]
   workflow_dispatch:
 
 permissions:
