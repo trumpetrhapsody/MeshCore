@@ -14,6 +14,8 @@ Keep the RAK3401 + RAK13302 operating as a MeshCore repeater while sending batte
 | `bthome off`, then `reboot` | Stop broadcasts immediately and unload BLE on reboot. |
 | `start ota` | Start Nordic BLE DFU. The firmware transfer requires Bluetooth range. |
 
+The [PlatformIO target](variants/rak3401/platformio.ini) defaults to a 5-second advertising burst and a 250 ms advertising interval.
+
 Build with `pio run -e RAK_3401_repeater_bthome`. The standard target on `main` is `RAK_3401_repeater`. Use `firmware.uf2` for the USB bootloader or `firmware.zip` for Nordic BLE DFU.
 
 [Firmware downloads](https://github.com/trumpetrhapsody/MeshCore/actions/workflows/build-rak1w-bthome.yml) · [Setup and OTA details](docs/rak1w-bthome.md)
