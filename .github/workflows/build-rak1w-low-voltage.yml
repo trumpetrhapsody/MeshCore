@@ -1,6 +1,8 @@
 name: Build RAK 1W low-voltage repeater
 
 on:
+  pull_request:
+    branches: [rak1w-low-voltage-recovery]
   push:
     branches: [rak1w-low-voltage-recovery]
 
@@ -29,9 +31,15 @@ jobs:
           pio run -e RAK_3401_repeater
           pio run -e RAK_3401_repeater -t create_uf2
           unzip -t .pio/build/RAK_3401_repeater/firmware.zip
+      - name: Identify firmware build
+        id: firmware
+        run: |
+          version=$(grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+-[a-z]+\.[0-9]+' variants/rak3401/platformio.ini)
+          test -n "$version"
+          echo "suffix=$version-$(git rev-parse --short=12 HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
-          name: rak3401-low-voltage-recovery
+          name: rak3401-low-voltage-recovery-${{ steps.firmware.outputs.suffix }}
           path: |
             .pio/build/RAK_3401_repeater/firmware.uf2
             .pio/build/RAK_3401_repeater/firmware.zip
