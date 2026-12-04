@@ -4,11 +4,7 @@ on:
     branches:
       - hybrid-room-companion
   pull_request:
-    paths:
-      - 'examples/companion_radio/**'
-      - 'variants/xiao_s3_wio/hybrid.ini'
-      - 'platformio.ini'
-      - '.github/workflows/hybrid-room-companion-build.yml'
+    branches: [hybrid-room-companion]
   workflow_dispatch:
 
 permissions:
@@ -30,12 +26,25 @@ jobs:
       - name: Set up PlatformIO
         uses: ./.github/actions/setup-build-environment
       - name: Compile firmware
-        run: pio run -e ${{ matrix.environment }}
+        run: pio run -e ${{ matrix.environment }} -t mergebin
+      - name: Verify firmware images
+        run: |
+          test -s ".pio/build/${{ matrix.environment }}/firmware.bin"
+          test -s ".pio/build/${{ matrix.environment }}/firmware-merged.bin"
+      - name: Compile standard companion and room server
+        if: matrix.environment == 'Xiao_S3_WIO_hybrid_room_companion_usb'
+        run: pio run -e Xiao_S3_WIO_companion_radio_usb -e Xiao_S3_WIO_room_server
+      - name: Identify firmware build
+        id: firmware
+        run: |
+          version=$(grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+-[a-z]+\.[0-9]+' variants/xiao_s3_wio/hybrid.ini)
+          test -n "$version"
+          echo "suffix=$version-$(git rev-parse --short=12 HEAD)" >> "$GITHUB_OUTPUT"
       - name: Publish binaries (only on successful build)
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.environment }}
+          name: ${{ matrix.environment }}-${{ steps.firmware.outputs.suffix }}
           path: |
             .pio/build/${{ matrix.environment }}/firmware.bin
-            .pio/build/${{ matrix.environment }}/merged-firmware.bin
-          if-no-files-found: warn
+            .pio/build/${{ matrix.environment }}/firmware-merged.bin
+          if-no-files-found: error
