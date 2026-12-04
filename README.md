@@ -1,5 +1,7 @@
 # RAK 1W repeater low-voltage recovery
 
+Firmware v1.19.0-lvr.1 is based on upstream MeshCore v1.19.0 (a2921870).
+
 [Fork overview and standard builds](https://github.com/trumpetrhapsody/MeshCore/tree/main) · [Official MeshCore firmware](https://meshcore.io/flasher)
 
 Extend the uptime of a solar-powered RAK3401 + RAK13302 repeater by automatically reducing transmit power as battery voltage falls, entering protective sleep before brownout, and resuming operation when solar charging restores sufficient battery voltage.
