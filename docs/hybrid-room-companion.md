@@ -1,7 +1,6 @@
 # Experimental MeshCore room server + companion (XIAO ESP32-S3 + Wio-SX1262)
 
 **Status: experimental development branch. Do not flash an operational repeater.**
-The existing RAK 1 W repeater and the \`rak1w-bthome\` branch are unchanged.
 
 ## Goal and architecture
 

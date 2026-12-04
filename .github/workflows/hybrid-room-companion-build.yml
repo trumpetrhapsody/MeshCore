@@ -2,10 +2,9 @@ name: Experimental Hybrid Room + Companion
 on:
   push:
     branches:
-      - hybrid-room-companion
       - feature/hybrid-room-companion
   pull_request:
-    branches: [hybrid-room-companion, feature/hybrid-room-companion]
+    branches: [feature/hybrid-room-companion]
   workflow_dispatch:
 
 permissions:
