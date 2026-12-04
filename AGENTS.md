@@ -6,7 +6,10 @@
 - Remove superseded code, configuration, and documentation. Investigate root causes and review the entire affected subsystem.
 
 ## Upstream synchronization
-- Treat official MeshCore as authoritative. Keep main synchronized with stable releases while retaining the fork overview and needed workflows.
+- Treat official MeshCore as authoritative. Keep fork `main` synchronized with stable releases while retaining the fork overview and needed workflows.
+- Keep fork `dev` as a fast-forward-only mirror of `upstream/dev`. Start focused upstream contribution branches from current `dev` and target `meshcore-dev/MeshCore:dev` with PRs. Follow upstream CONTRIBUTING.md, including discussing larger changes before implementation.
+- Keep fork firmware experiments on `feature/<name>` branches based on a validated stable release. Integrate release updates through `update/<version>/<name>` branches and PRs to the corresponding firmware branch. Use `archive/` for retired experiments.
+- Extract upstream-ready changes from firmware branches into focused branches based on `dev`. Review the PR diff against `upstream/dev` and keep fork-specific firmware and workflows out of it.
 - Isolate custom functionality by branch and hardware target. Evaluate native replacements and preserve upstream improvements during merges.
 - Keep stable descriptive branch names and preserve rollback refs before substantial changes. Never force-push or rewrite published history without explicit approval.
 
