@@ -2,7 +2,7 @@ name: Build RAK 1W low-voltage repeater
 
 on:
   push:
-    branches: [rak1w-low-voltage-recovery]
+    branches: [rak1w-low-voltage-recovery, feature/rak1w-low-voltage-recovery]
 
 permissions:
   contents: read
