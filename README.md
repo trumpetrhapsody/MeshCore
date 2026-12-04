@@ -6,9 +6,9 @@ This fork hosts three LoRa firmware experiments. Each branch has its own build a
 
 | Branch | Hardware | Goal |
 | --- | --- | --- |
-| [`rak1w-bthome`](https://github.com/trumpetrhapsody/MeshCore/tree/rak1w-bthome) | RAK3401 + RAK13302 1W repeater | Report battery voltage and MCU temperature to Home Assistant over BLE. |
-| [`rak1w-low-voltage-recovery`](https://github.com/trumpetrhapsody/MeshCore/tree/rak1w-low-voltage-recovery) | RAK3401 + RAK13302 1W repeater | Sleep before brownout and restart when the battery recharges. |
-| [`hybrid-room-companion`](https://github.com/trumpetrhapsody/MeshCore/tree/hybrid-room-companion) | XIAO ESP32-S3 + Wio-SX1262 | Run a room server and a Home Assistant companion on one radio. |
+| [`archive/rak1w-bthome`](https://github.com/trumpetrhapsody/MeshCore/tree/archive/rak1w-bthome) | RAK3401 + RAK13302 1W repeater | Report battery voltage and MCU temperature to Home Assistant over BLE. |
+| [`feature/rak1w-low-voltage-recovery`](https://github.com/trumpetrhapsody/MeshCore/tree/feature/rak1w-low-voltage-recovery) | RAK3401 + RAK13302 1W repeater | Sleep before brownout and restart when the battery recharges. |
+| [`feature/hybrid-room-companion`](https://github.com/trumpetrhapsody/MeshCore/tree/feature/hybrid-room-companion) | XIAO ESP32-S3 + Wio-SX1262 | Run a room server and a Home Assistant companion on one radio. |
 
 Use the [official MeshCore flasher](https://meshcore.io/flasher) for standard prebuilt firmware. To build from this fork’s `main`, use PlatformIO with the standard target for your hardware. For the 1W repeater, run `pio run -e RAK_3401_repeater`. The three experiments build from their respective branches. The two RAK experiments are separate firmware choices.
 
